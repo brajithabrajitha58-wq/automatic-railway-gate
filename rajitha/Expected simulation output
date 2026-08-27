@@ -1,0 +1,19 @@
+Reset:
+gate_open  = 1
+gate_close = 0
+alarm      = 0
+
+Train detected:
+gate_open  = 0
+gate_close = 1
+alarm      = 1
+
+Gate fully closed:
+gate_open  = 0
+gate_close = 0
+alarm      = 0
+
+Train leaves:
+gate_open  = 1
+gate_close = 0
+alarm      = 0

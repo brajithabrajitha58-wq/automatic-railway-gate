@@ -1,0 +1,104 @@
+`timescale 1ns/1ps
+
+// railway_gate_controller_tb.v
+// Testbench for Automatic Railway Gate Controller
+
+module railway_gate_controller_tb;
+
+    // Testbench signals
+    reg clk;
+    reg reset;
+    reg train_sensor;
+    reg exit_sensor;
+
+    wire gate_open;
+    wire gate_close;
+    wire warning;
+
+    // Instantiate the DUT (Device Under Test)
+    railway_gate_controller uut (
+        .clk(clk),
+        .reset(reset),
+        .train_sensor(train_sensor),
+        .exit_sensor(exit_sensor),
+        .gate_open(gate_open),
+        .gate_close(gate_close),
+        .warning(warning)
+    );
+
+    // Clock generation: 10 ns period
+    initial begin
+        clk = 1'b0;
+        forever #5 clk = ~clk;
+    end
+
+    // Monitor outputs
+    initial begin
+        $monitor(
+            "Time = %0t ns | Train = %b | Exit = %b | Gate_Open = %b | Gate_Close = %b | Warning = %b",
+            $time,
+            train_sensor,
+            exit_sensor,
+            gate_open,
+            gate_close,
+            warning
+        );
+    end
+
+    // Test sequence
+    initial begin
+
+        // Initialize inputs
+        reset       = 1'b1;
+        train_sensor = 1'b0;
+        exit_sensor  = 1'b0;
+
+        // Reset the controller
+        #10;
+        reset = 1'b0;
+
+        // ------------------------------------------------
+        // Test 1: Normal condition - no train
+        // Gate should remain OPEN
+        // ------------------------------------------------
+        #20;
+
+        // ------------------------------------------------
+        // Test 2: Train approaches
+        // Gate should CLOSE and warning should activate
+        // ------------------------------------------------
+        train_sensor = 1'b1;
+        #10;
+        train_sensor = 1'b0;
+
+        // Allow gate to reach CLOSED state
+        #20;
+
+        // ------------------------------------------------
+        // Test 3: Train is passing
+        // Gate should remain CLOSED
+        // ------------------------------------------------
+        #20;
+
+        // ------------------------------------------------
+        // Test 4: Train has completely passed
+        // Gate should OPEN
+        // ------------------------------------------------
+        exit_sensor = 1'b1;
+        #10;
+        exit_sensor = 1'b0;
+
+        // Allow gate to reach OPEN state
+        #20;
+
+        // ------------------------------------------------
+        // End simulation
+        // ------------------------------------------------
+        $display("==============================================");
+        $display(" Automatic Railway Gate Test Completed");
+        $display("==============================================");
+
+        $finish;
+    end
+
+endmodule
